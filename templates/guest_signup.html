@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card login-wrap">
+  <h2>Create an account</h2>
+  <p class="muted">Book rooms and manage your stays</p>
+  <form method="post">
+    <input name="name" placeholder="Full name" value="{{ request.form.name or '' }}" required>
+    <input type="email" name="email" placeholder="Email" value="{{ request.form.email or '' }}" required>
+    <input name="phone" placeholder="Phone (optional)" value="{{ request.form.phone or '' }}">
+    <input type="password" name="password" placeholder="Password (6+ characters)" required>
+    <button class="primary" type="submit">Sign up</button>
+  </form>
+  <div class="switch">Already have an account? <a href="{{ url_for('guest_login') }}">Log in</a></div>
+</div>
+{% endblock %}

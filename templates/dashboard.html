@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="stats">
+  <div class="card stat"><div class="label">Rooms available</div><div class="num">{{ stats.available_rooms }} / {{ stats.total_rooms }}</div></div>
+  <div class="card stat"><div class="label">Active bookings</div><div class="num">{{ stats.active_bookings }}</div></div>
+  <div class="card stat"><div class="label">Customers</div><div class="num">{{ stats.customers }}</div></div>
+  <div class="card stat"><div class="label">Revenue (paid)</div><div class="num">${{ stats.revenue }}</div></div>
+  <div class="card stat"><div class="label">Average rating</div><div class="num">{{ stats.avg_rating or '-' }}</div></div>
+</div>
+<div class="card">
+  <h3>Upcoming stays</h3>
+  <table>
+    <tr><th>Booking</th><th>Guest</th><th>Rooms</th><th>Check-in</th><th>Check-out</th><th>Status</th></tr>
+    {% for b in upcoming %}
+    <tr><td>#{{ b.bookingid }}</td><td>{{ b.name }}</td><td>{{ b.rooms }}</td>
+        <td>{{ b.checkindate }}</td><td>{{ b.checkoutdate }}</td><td><span class="badge {{ b.status|lower }}">{{ b.status }}</span></td></tr>
+    {% else %}
+    <tr><td colspan="6">No upcoming stays.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

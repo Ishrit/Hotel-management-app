@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Reviews</h1>
+<div class="card">
+  <h3>Add review</h3>
+  <form method="post" action="{{ url_for('add_review') }}" class="toolbar">
+    <select name="customer_id">{% for c in customers %}<option value="{{ c.customerid }}">{{ c.name }}</option>{% endfor %}</select>
+    <select name="room_id">{% for r in rooms %}<option value="{{ r.roomid }}">Room {{ r.roomnumber }}</option>{% endfor %}</select>
+    <select name="rating">{% for n in range(5, 0, -1) %}<option value="{{ n }}">{{ n }} star{{ 's' if n > 1 }}</option>{% endfor %}</select>
+    <input name="comment" placeholder="Comment" size="40">
+    <button class="primary" type="submit">Add</button>
+  </form>
+</div>
+<div class="card">
+  <table>
+    <tr><th>#</th><th>Guest</th><th>Room</th><th>Rating</th><th>Comment</th><th>Date</th><th></th></tr>
+    {% for v in reviews %}
+    <tr>
+      <td class="muted">#{{ v.reviewid }}</td><td><strong>{{ v.customer }}</strong></td><td>{{ v.roomnumber }}</td>
+      <td><span class="stars">{{ '★' * v.rating }}</span><span class="muted">{{ '★' * (5 - v.rating) }}</span></td><td>{{ v.comment or '' }}</td><td>{{ v.reviewdate }}</td>
+      <td>
+        <form class="inline" method="post" action="{{ url_for('delete_review', review_id=v.reviewid) }}"
+              onsubmit="return confirm('Delete this review?');">
+          <button class="danger" type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7">No reviews.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

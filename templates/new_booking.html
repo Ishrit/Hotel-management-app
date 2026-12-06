@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>New Booking</h1>
+<div class="card">
+  <form method="post">
+    <p><strong>Guest</strong><br>
+      <select name="customer_id" required>
+        {% for c in customers %}<option value="{{ c.customerid }}">{{ c.name }} ({{ c.email }})</option>{% endfor %}
+      </select>
+    </p>
+    <p><strong>Check-in</strong> <input type="date" name="check_in" required>
+       &nbsp; <strong>Check-out</strong> <input type="date" name="check_out" required></p>
+    <p><strong>Rooms</strong> <span class="muted">(pick one or more)</span></p>
+    <table>
+      <tr><th></th><th>Room</th><th>Type</th><th>Price / night</th><th>Capacity</th></tr>
+      {% for r in rooms %}
+      <tr><td><input type="checkbox" name="room_ids" value="{{ r.roomid }}"></td>
+          <td>{{ r.roomnumber }}</td><td>{{ r.roomtype }}</td><td>${{ r.pricepernight }}</td><td>{{ r.capacity }}</td></tr>
+      {% endfor %}
+    </table>
+    <br>
+    <button class="primary" type="submit">Create booking</button>
+    <a href="{{ url_for('bookings') }}" class="muted" style="margin-left: 10px;">Cancel</a>
+  </form>
+</div>
+{% endblock %}

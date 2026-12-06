@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}Hotel Booking Manager{% endblock %}</title>
+  <style>
+    :root { --navy: #1b2f4b; --navy-2: #27446b; --gold: #c9a227; --bg: #f3f5f8; --text: #1f2933;
+            --muted: #6b7785; --border: #e3e8ee; --red: #c0392b; --green: #1f8a4c; }
+    * { box-sizing: border-box; }
+    body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; background: var(--bg); color: var(--text); }
+    nav { background: var(--navy); padding: 0 28px; display: flex; gap: 6px; align-items: center; height: 60px;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+    nav .brand { color: white; font-weight: 700; font-size: 18px; margin-right: 24px; letter-spacing: 0.3px; }
+    nav .brand span { color: var(--gold); }
+    nav a.link { color: #cfd8e3; text-decoration: none; font-weight: 600; padding: 8px 14px; border-radius: 6px; }
+    nav a.link:hover { background: var(--navy-2); color: white; }
+    nav a.link.active { background: var(--navy-2); color: white; box-shadow: inset 0 -3px 0 var(--gold); }
+    nav .right { margin-left: auto; color: #cfd8e3; font-size: 14px; }
+    nav .right a { color: white; margin-left: 10px; text-decoration: none; font-weight: 600;
+                   border: 1px solid #4a6386; padding: 6px 12px; border-radius: 6px; }
+    nav .right a:hover { background: var(--navy-2); }
+    main { padding: 28px; max-width: 1200px; margin: auto; }
+    h1 { margin: 4px 0 20px; font-size: 26px; }
+    h3 { margin-top: 0; }
+    .card { background: white; border-radius: 10px; padding: 20px; margin-bottom: 20px;
+            border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(16,24,40,0.06); }
+    table { border-collapse: collapse; width: 100%; font-size: 14px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: left; vertical-align: middle; }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; background: #f8fafc; }
+    tr:hover td { background: #fafbfd; }
+    input, select { padding: 7px 10px; font-size: 14px; border: 1px solid #cfd6df; border-radius: 6px; background: white; }
+    input:focus, select:focus { outline: none; border-color: var(--navy-2); box-shadow: 0 0 0 3px rgba(39,68,107,0.15); }
+    button { padding: 7px 14px; font-size: 14px; cursor: pointer; border-radius: 6px; border: 1px solid #cfd6df;
+             background: white; font-weight: 600; }
+    button:hover { background: #f1f4f8; }
+    .primary { background: var(--navy); color: white; border-color: var(--navy); }
+    .primary:hover { background: var(--navy-2); }
+    .danger { background: white; color: var(--red); border-color: #f0c4be; }
+    .danger:hover { background: var(--red); color: white; }
+    .flash { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-weight: 600; border-left: 4px solid; }
+    .flash.success { background: #e8f6ee; color: var(--green); border-color: var(--green); }
+    .flash.error { background: #fdecea; color: var(--red); border-color: var(--red); }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin-bottom: 4px; }
+    .stat { border-top: 4px solid var(--gold); }
+    .stat .label { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat .num { font-size: 30px; font-weight: 700; margin-top: 6px; color: var(--navy); }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .badge.available, .badge.paid, .badge.confirmed { background: #e3f5ea; color: #1f7a45; }
+    .badge.completed { background: #e6eefa; color: #2b5797; }
+    .badge.pending, .badge.occupied { background: #fff4d6; color: #8a6100; }
+    .badge.maintenance, .badge.cancelled, .badge.refunded { background: #fde8e6; color: #a8322a; }
+    .stars { color: var(--gold); letter-spacing: 1px; }
+    .muted { color: var(--muted); }
+    .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    form.inline { display: inline; }
+    .login-wrap { max-width: 380px; margin: 80px auto; }
+    .login-wrap h2 { margin: 0 0 4px; }
+    .login-wrap input { width: 100%; margin-bottom: 12px; padding: 10px 12px; }
+    .login-wrap button { width: 100%; padding: 10px; }
+    .switch { text-align: center; margin-top: 14px; font-size: 14px; }
+    .switch a { color: var(--navy-2); font-weight: 600; }
+    .room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+    .room-card { border: 1px solid var(--border); border-radius: 10px; padding: 16px; background: white; }
+    .room-card .price { font-size: 22px; font-weight: 700; color: var(--navy); }
+    .room-card label { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+  {% if session.staff_id %}
+  <nav>
+    <span class="brand">Hotel <span>Booking</span> Manager</span>
+    {% for endpoint, label in [('dashboard', 'Dashboard'), ('rooms', 'Rooms'), ('customers', 'Customers'),
+                               ('bookings', 'Bookings'), ('reviews', 'Reviews')] %}
+    <a class="link {% if request.endpoint == endpoint or (endpoint == 'bookings' and request.endpoint == 'new_booking') %}active{% endif %}"
+       href="{{ url_for(endpoint) }}">{{ label }}</a>
+    {% endfor %}
+    <span class="right">{{ session.staff_name }} &middot; {{ session.staff_role }}
+      <a href="{{ url_for('logout') }}">Log out</a></span>
+  </nav>
+  {% elif session.customer_id %}
+  <nav>
+    <span class="brand">Hotel <span>Booking</span> &middot; Guest</span>
+    {% for endpoint, label in [('guest_home', 'My Bookings'), ('guest_book', 'Book a Room'), ('guest_reviews', 'My Reviews')] %}
+    <a class="link {% if request.endpoint == endpoint %}active{% endif %}" href="{{ url_for(endpoint) }}">{{ label }}</a>
+    {% endfor %}
+    <span class="right">{{ session.customer_name }}
+      <a href="{{ url_for('guest_logout') }}">Log out</a></span>
+  </nav>
+  {% endif %}
+  <main>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

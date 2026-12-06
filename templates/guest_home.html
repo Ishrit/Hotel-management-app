@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>My Bookings</h1>
+<div class="card toolbar">
+  <span>Hi {{ session.customer_name }}! Ready for your next stay?</span>
+  <a href="{{ url_for('guest_book') }}" style="margin-left: auto;"><button class="primary">+ Book a room</button></a>
+</div>
+<div class="card">
+  <table>
+    <tr><th>#</th><th>Rooms</th><th>Check-in</th><th>Check-out</th><th>Total</th><th>Status</th><th>Payment</th><th></th></tr>
+    {% for b in bookings %}
+    <tr>
+      <td class="muted">#{{ b.bookingid }}</td>
+      <td>{{ b.rooms }}</td>
+      <td>{{ b.checkindate }}</td><td>{{ b.checkoutdate }}</td>
+      <td>${{ b.totalamount or 0 }}</td>
+      <td><span class="badge {{ b.status|lower }}">{{ b.status }}</span></td>
+      <td>
+        {% if b.paymentstatus %}<span class="badge {{ b.paymentstatus|lower }}">{{ b.paymentstatus }}</span>
+        {% elif b.status in ['Pending', 'Confirmed'] %}
+        <form class="inline" method="post" action="{{ url_for('guest_pay', booking_id=b.bookingid) }}">
+          <select name="method">{% for m in methods %}<option>{{ m }}</option>{% endfor %}</select>
+          <button type="submit">Pay now</button>
+        </form>
+        {% else %}<span class="muted">-</span>{% endif %}
+      </td>
+      <td>
+        {% if b.status in ['Pending', 'Confirmed'] %}
+        <form class="inline" method="post" action="{{ url_for('guest_cancel', booking_id=b.bookingid) }}"
+              onsubmit="return confirm('Cancel booking #{{ b.bookingid }}?');">
+          <button class="danger" type="submit">Cancel</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8">You don't have any bookings yet.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}
